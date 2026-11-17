@@ -31,17 +31,23 @@ module will be built on.
 - [ ] Choose hosting providers (managed Postgres, Node host / VPS) against the checklist in plan §16
 - [x] Existing UI moved to `apps/web` (typecheck fixed); old Express backend moved to `legacy/`, not deployed
 
-### Sprint 2 — Platform core
-- [ ] Drizzle ORM + migrations; seed script with two demo organizations
-- [ ] Tables: organizations, properties (country, timezone, currency, business date), users,
-      memberships (user × org × role × property), roles, permissions
-- [ ] **Row-Level Security** on all tenant tables + CI test that fails if a policy is missing
-- [ ] Auth: login, Argon2id, access + rotating refresh token (httpOnly cookie), invitations,
-      password reset, login rate limiting; no public staff self-registration
-- [ ] Organization sign-up (creates org + owner) — internal/admin only for now
-- [ ] Permission guard (`@Requires('reservation.create')`), property-scope guard
-- [ ] Audit-log interceptor; transactional outbox + relay worker
-- [ ] File service: presigned upload/download to R2 (MinIO locally), keys prefixed by org/property
+### Sprint 2 — Platform core ✅ (done 2026-11-17)
+- [x] Drizzle ORM + migrations; seed script with two demo organizations (Hwest group with 2 hotels, Test Group B)
+- [x] Tables: organizations, properties (country, timezone, currency, business date), users,
+      memberships (user × org × role × property), roles, permissions; UUIDv7 ids
+- [x] **Row-Level Security** on all tenant tables + integration test that fails if a policy is missing;
+      API/worker connect as a restricted role and refuse to start as a superuser (superusers bypass RLS)
+- [x] Auth: login, Argon2id, access + rotating refresh token (httpOnly cookie, reuse detection),
+      invitations, password reset, login rate limiting; no public staff self-registration
+- [x] Organization onboarding — internal endpoint behind `PLATFORM_ADMIN_API_KEY`
+- [x] Permission guard (`@Requires('...')`), property-scope guard (`X-Property-Id`); invitations cannot
+      grant more than the inviter holds
+- [x] Audit log (append-only, written in the same transaction as the change — explicit
+      `AuditService.record` instead of an interceptor, so before/after values are exact); transactional
+      outbox + relay worker; invitation and reset e-mails flow through it (log transport for now)
+- [x] File service: presigned upload/download to R2 (S3Mock locally), keys prefixed by org/property,
+      size and type limits, upload verification
+- [x] 32 integration tests on real PostgreSQL, Redis and S3 (Testcontainers), added to CI
 
 ### Sprint 3 — Web shell, i18n & spikes
 - [ ] `apps/web`: move layout and design from `app/frontend`; login, property switcher, user menu,

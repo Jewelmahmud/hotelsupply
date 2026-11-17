@@ -7,7 +7,7 @@ import { z } from 'zod';
  */
 export const baseEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+  LOG_LEVEL: z.enum(['silent', 'fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   DATABASE_URL: z.string().url().refine((v) => v.startsWith('postgres'), 'must be a postgres:// URL'),
   REDIS_URL: z.string().url().refine((v) => v.startsWith('redis'), 'must be a redis:// or rediss:// URL'),
   SENTRY_DSN: z

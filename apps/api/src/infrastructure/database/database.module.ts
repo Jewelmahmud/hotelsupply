@@ -1,14 +1,15 @@
-import { Global, Inject, Module, OnApplicationShutdown } from '@nestjs/common';
+import { assertRlsEnforced } from '@hotel-os/shared/node';
+import { Global, Inject, Module, type OnApplicationShutdown, type OnModuleInit } from '@nestjs/common';
 import { Pool } from 'pg';
 import { API_CONFIG } from '../../config/config.module';
 import type { ApiEnv } from '../../config/env';
+import { DatabaseService } from './database.service';
+import { PG_POOL } from './tokens';
 
-export const PG_POOL = Symbol('PG_POOL');
+export { PG_POOL } from './tokens';
+export { DatabaseService, type Db, type TenantContext, type Tx } from './database.service';
+export * as schema from './schema';
 
-/**
- * Low-level PostgreSQL connection pool.
- * Sprint 2 adds Drizzle ORM and the per-request tenant transaction (SET LOCAL app.org_id) on top.
- */
 @Global()
 @Module({
   providers: [
@@ -23,11 +24,17 @@ export const PG_POOL = Symbol('PG_POOL');
           connectionTimeoutMillis: 5_000,
         }),
     },
+    DatabaseService,
   ],
-  exports: [PG_POOL],
+  exports: [PG_POOL, DatabaseService],
 })
-export class DatabaseModule implements OnApplicationShutdown {
+export class DatabaseModule implements OnModuleInit, OnApplicationShutdown {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
+
+  /** Tenant isolation relies on RLS: never start with a role that bypasses it. */
+  async onModuleInit(): Promise<void> {
+    await assertRlsEnforced((q) => this.pool.query(q));
+  }
 
   async onApplicationShutdown(): Promise<void> {
     await this.pool.end();

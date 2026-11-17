@@ -12,9 +12,12 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "check": "turbo run lint typecheck test build",
+    "check": "turbo run lint typecheck test build && turbo run test:integration",
     "infra:up": "docker compose up -d",
-    "infra:down": "docker compose down"
+    "infra:down": "docker compose down",
+    "test:integration": "turbo run test:integration",
+    "db:migrate": "pnpm --filter @hotel-os/api db:migrate",
+    "db:seed": "pnpm --filter @hotel-os/api db:seed"
   },
   "devDependencies": {
     "turbo": "^2.3.3",

@@ -3,6 +3,7 @@ import type { Response } from 'express';
 import type Redis from 'ioredis';
 import type { Pool } from 'pg';
 import { PG_POOL } from '../infrastructure/database/database.module';
+import { Public } from '../infrastructure/http/request-context';
 import { REDIS } from '../infrastructure/redis/redis.module';
 
 type CheckResult = { status: 'up' | 'down'; latencyMs: number; error?: string };
@@ -27,6 +28,7 @@ async function timed(check: () => Promise<unknown>): Promise<CheckResult> {
   }
 }
 
+@Public()
 @Controller()
 export class HealthController {
   constructor(

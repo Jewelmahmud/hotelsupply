@@ -8,6 +8,9 @@ import type { ApiEnv } from './config/env';
 import { HealthModule } from './health/health.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
+import { StorageModule } from './infrastructure/storage/storage.module';
+import { FilesModule } from './modules/files';
+import { PlatformModule } from './modules/platform';
 import { SystemModule } from './modules/system';
 
 const QUIET_PATHS = new Set(['/health', '/ready']);
@@ -29,15 +32,18 @@ const QUIET_PATHS = new Set(['/health', '/ready']);
             const header = req.headers['x-request-id'];
             return typeof header === 'string' && header.length <= 128 ? header : randomUUID();
           },
-          redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+          redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers["x-platform-admin-key"]', 'res.headers["set-cookie"]'],
           autoLogging: { ignore: (req: IncomingMessage) => QUIET_PATHS.has(req.url ?? '') },
         },
       }),
     }),
     DatabaseModule,
     RedisModule,
+    StorageModule,
     HealthModule,
     SystemModule,
+    PlatformModule,
+    FilesModule,
   ],
 })
 export class AppModule {}

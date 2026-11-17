@@ -26,9 +26,22 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run lint typecheck test build
 
+  integration:
+    name: Integration tests (PostgreSQL, Redis, S3 via Testcontainers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run test:integration
+
   docker:
     name: Docker images
-    needs: check
+    needs: [check, integration]
     runs-on: ubuntu-latest
     strategy:
       matrix:
